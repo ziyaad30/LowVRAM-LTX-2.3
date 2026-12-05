@@ -1,0 +1,5 @@
+/gemma_cache_settings.json
+/gemma_cache_uploads/
+/gemma_cache_outputs/
+__pycache__/
+*.py[cod]

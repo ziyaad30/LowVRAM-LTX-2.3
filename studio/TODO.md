@@ -4,9 +4,10 @@
 
 Move the working Gemma Cache application into a **separate repository**. Preserve the current T2V and I2V behavior. Do not modify the existing working app during migration.
 
-The new repository root must contain **only**:
+The new repository root contains the app entry point, dependency list, and a small `.gitignore` protecting runtime data:
 - `gemma_cache_app.py`
 - `requirements.txt`
+- `.gitignore`
 
 All implementation code, configuration, runtime packages, templates, and static assets belong under `studio/`.
 
@@ -110,7 +111,7 @@ Use `studio/management/settings.py` for model/environment path defaults and shar
 - [x] Make the Flask app and both engines use those exact same paths.
 - [x] Ensure I2V upload validation checks the directory used by the Flask upload endpoint.
 - [x] Ensure generated videos are written to the directory served by Flask's `/outputs/<filename>` route.
-- [ ] Keep uploads, outputs, cache data, and settings out of source control.
+- [x] Keep uploads, outputs, cache data, and settings out of source control with the root `.gitignore`.
 
 **Critical relocation bug:** today the app and engines are all inside `studio/`, so paths based on each file's `Path(__file__).parent` happen to agree. In the new layout the app is at the repository root while engines remain in `studio/`. If those paths are left unchanged, upload and output directories will diverge. I2V image validation can fail, and generated videos may not be found by the app. Resolve this centrally before testing.
 

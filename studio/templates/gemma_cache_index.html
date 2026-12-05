@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LTX-2.3 Gemma Cache Test Copy</title>
+  <link rel="stylesheet" href="/static/gemma_cache_style.css?v=live-eta-1"><style>.beta-tag{font-size:11px;letter-spacing:.12em;color:#e8bd68;margin-left:8px}</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">L</div>
+      <div>
+        <div class="brand-title">LTX-2.3 Studio <span class="beta-tag">BETA</span></div>
+        <div class="brand-subtitle">LTX-2.3 DISTILLED · V2 GEMMA · 48-BLOCK AV · CUDA ONLY</div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div id="system-monitor" class="system-monitor" aria-label="Live hardware usage">
+        <div class="system-metric"><span>GPU VRAM</span><strong id="gpu-usage">—</strong></div>
+        <div class="system-metric"><span>RAM</span><strong id="ram-usage">—</strong></div>
+        <div class="system-metric"><span>CPU</span><strong id="cpu-usage">—</strong></div>
+        <div class="system-metric"><span>PROMPT CACHE</span><strong id="prompt-cache-usage">Empty</strong></div>
+      </div>
+      <div id="engine-status" class="status-pill status-idle">Checking engine</div>
+    </header>
+
+    <main class="workspace">
+      <div class="workspace-column left-column">
+      <div class="mode-tabs" role="tablist" aria-label="Generation mode">
+        <button id="tab-t2v" class="mode-tab active" type="button" role="tab" aria-selected="true">Text to Video</button>
+        <button id="tab-i2v" class="mode-tab" type="button" role="tab" aria-selected="false">Image to Video</button>
+      </div>
+      <div id="t2v-tab-panel" class="tab-panel">
+      <section class="panel generation-panel">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">CREATE</div>
+            <h1>Generate video</h1>
+          </div>
+          <span class="section-icon">✦</span>
+        </div>
+
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" rows="5" placeholder="Describe the video you want to create..."></textarea>
+
+        <div class="settings-grid">
+          <div class="field">
+            <label for="steps">Sampling steps</label>
+            <input id="steps" type="number" min="1" step="1" value="8">
+            <span class="field-hint">Distilled sigma curve · choose the sampling-step count.</span>
+          </div>
+          <div class="field">
+            <label for="duration">Duration (seconds)</label>
+            <input id="duration" type="number" min="0.1" max="120" step="0.1" value="2">
+            <span id="duration-estimate" class="field-hint">Actual duration: 2.00 s · 49 frames</span>
+          </div>
+          <div class="field">
+            <label for="fps">Frame rate (FPS)</label>
+            <input id="fps" type="number" min="1" max="120" step="0.1" value="24">
+          </div>
+          <div class="field">
+            <label for="frames">Frames</label>
+            <input id="frames" type="number" min="1" step="8" value="49" readonly aria-readonly="true">
+          </div>
+          <div class="field">
+            <label for="width">Width</label>
+            <input id="width" type="number" min="64" step="32" value="768">
+          </div>
+          <div class="field">
+            <label for="height">Height</label>
+            <input id="height" type="number" min="64" step="32" value="512">
+          </div>
+          <div class="field">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" value="0">
+          </div>
+        </div>
+
+        <div class="generation-actions">
+          <button id="generate" class="primary-button" disabled>
+            <span>Generate</span><span aria-hidden="true">↗</span>
+          </button>
+          <button id="cancel" class="cancel-button" disabled>Stop generation</button>
+        </div>
+        <p id="engine-message" class="helper-text">Checking inference engine...</p>
+        <p class="helper-text">Validated locally: real 49-layer Gemma V2 conditioning, CUDA aggregate projections and connectors, all 48 AV transformer blocks, and both VAE decoders. The end-to-end diagnostic used tiny synthetic latents; this Generate action is the first actual prompt-to-video quality run.</p>
+      </section>
+      </div>
+
+      <section id="i2v-tab-panel" class="panel generation-panel tab-panel" hidden>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">CREATE</div>
+            <h1>Image to video</h1>
+          </div>
+          <span class="section-icon">✦</span>
+        </div>
+        <label for="i2v-image">Reference image</label>
+        <input id="i2v-image" type="file" accept="image/png,image/jpeg,image/webp">
+        <div id="i2v-image-preview-wrap" class="image-preview-wrap" hidden>
+          <img id="i2v-image-preview" alt="Selected reference image">
+          <span id="i2v-image-name" class="field-hint"></span>
+        </div>
+        <label for="i2v-prompt">Prompt</label>
+        <textarea id="i2v-prompt" rows="5" placeholder="Describe how the reference image should come to life..."></textarea>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="i2v-strength">Image strength</label>
+            <input id="i2v-strength" type="number" min="0" max="1" step="0.05" value="1">
+            <span class="field-hint">1.0 preserves the reference frame strongly.</span>
+          </div>
+          <div class="field"><label for="i2v-steps">Sampling steps</label><input id="i2v-steps" type="number" min="1" step="1" value="8"><span class="field-hint">Distilled sigma curve · choose the sampling-step count.</span></div>
+          <div class="field">
+            <label for="i2v-duration">Duration (seconds)</label>
+            <input id="i2v-duration" type="number" min="0.1" max="120" step="0.1" value="2">
+            <span id="i2v-duration-estimate" class="field-hint">Actual duration: 2.00 s · 49 frames</span>
+          </div>
+          <div class="field"><label for="i2v-fps">Frame rate (FPS)</label><input id="i2v-fps" type="number" min="1" max="120" step="0.1" value="24"></div>
+          <div class="field"><label for="i2v-frames">Frames</label><input id="i2v-frames" type="number" min="1" step="8" value="49" readonly aria-readonly="true"></div>
+          <div class="field"><label for="i2v-seed">Seed</label><input id="i2v-seed" type="number" min="0" value="0"></div>
+          <div class="field"><label for="i2v-width">Width</label><input id="i2v-width" type="number" min="64" step="32" value="768"></div>
+          <div class="field"><label for="i2v-height">Height</label><input id="i2v-height" type="number" min="64" step="32" value="512"></div>
+        </div>
+        <div class="generation-actions">
+          <button id="i2v-generate" class="primary-button" disabled><span>Generate</span><span aria-hidden="true">↗</span></button>
+          <button id="i2v-cancel" class="cancel-button" disabled>Stop generation</button>
+        </div>
+        <p class="helper-text">Uses the dedicated LTX-2.3 I2V engine with causal first-frame temporal positioning. The reference image is encoded by the video VAE and applied through the latent noise mask. T2V remains on its separate, unchanged engine.</p>
+      </section>
+
+      <details class="panel model-panel">
+        <summary>
+          <span><span class="eyebrow">CONFIGURATION</span><strong>Model and environment paths</strong></span>
+          <span class="chevron">⌄</span>
+        </summary>
+        <div class="path-fields">
+
+          <div class="field"><label for="gguf_path">LTX-2 GGUF checkpoint</label><input id="gguf_path" type="text" placeholder="Auto-filled: models\diffusion_models\ltx-2-19b-distilled-Q3_K_S.gguf"></div>
+          <div class="field"><label for="gemma_model_path">Gemma model</label><input id="gemma_model_path" type="text" placeholder="Auto-filled: models\clip\gemma-3-12b-it-Q3_K_S.gguf"></div>
+          <div class="field"><label for="connector_path">AV connector</label><input id="connector_path" type="text" placeholder="Auto-filled: models\clip\ltx-2-19b-embeddings_connector_distill_bf16.safetensors"></div>
+          <div class="field"><label for="video_vae_path">Video VAE checkpoint</label><input id="video_vae_path" type="text" placeholder="Auto-filled: models\vae\LTX2_video_vae_bf16.safetensors"></div>
+          <div class="field"><label for="audio_vae_path">Audio VAE checkpoint</label><input id="audio_vae_path" type="text" placeholder="Auto-filled: models\vae\LTX2_audio_vae_bf16.safetensors"></div>
+        </div>
+        <button id="save-settings" class="secondary-button">Save paths</button>
+        <span id="settings-message" class="helper-text"></span>
+      </details>
+            </div>
+      <div class="workspace-column right-column">
+      <section class="panel progress-panel">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">LIVE ACTIVITY</div>
+            <h2>Generation progress</h2>
+          </div>
+          <span id="job-state" class="state-label">IDLE</span>
+        </div>
+        <div class="progress-row">
+          <span id="progress-label">Waiting for a generation</span>
+          <span id="progress-value">0%</span>
+        </div>
+        <div class="progress-track"><div id="progress-bar" class="progress-fill"></div></div>
+        <div class="metrics-grid">
+          <div class="metric"><span>STEP</span><strong id="metric-step">—</strong></div>
+          <div class="metric"><span>BLOCK</span><strong id="metric-block">—</strong></div>
+          <div class="metric"><span>ELAPSED</span><strong id="metric-time">—</strong></div>
+          <div class="metric"><span>ETA</span><strong id="metric-eta">—</strong></div>
+        </div>
+        <div class="log-heading">ACTIVITY LOG</div>
+        <div id="activity-log" class="activity-log">
+          <div class="log-entry muted">Studio initialized. Waiting for a job.</div>
+        </div>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">RESULT</div>
+            <h2>Video preview</h2>
+          </div>
+          <span class="output-tag">LTX-2 AV</span>
+        </div>
+        <div id="video-empty" class="video-empty">
+          <div class="play-symbol">▶</div>
+          <strong>Your generated video will appear here</strong>
+          <span>Video and audio playback will be available when a generation completes.</span>
+        </div>
+        <video id="result-video" controls playsinline hidden></video>
+        <audio id="result-audio" controls hidden></audio>
+      </section>
+
+      </div>
+
+    </main>
+    <footer>Runs locally · Python backend · CUDA inference only</footer>
+  </div>
+  <script src="/static/gemma_cache_app.js?v=elapsed-hms-1"></script>
+</body>
+</html>
